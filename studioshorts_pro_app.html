@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioShorts Pro</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #172033;
+      --border: #243047;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--accent-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35);
+    }
+    .badge.ok { background: var(--ok-soft); color: #86efac; border-color: rgba(34,197,94,0.35); }
+    .badge.warn { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    nav {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 10px 20px; background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    nav button.active, nav button:hover {
+      background: var(--accent-soft); color: #bfdbfe; border-color: rgba(59,130,246,0.4);
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 16px;
+    }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.92rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      text-decoration: none;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.danger { border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .claude-box {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px; margin-top: 12px;
+    }
+    .queue-item {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-top: 10px;
+    }
+    .style-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .style-frame {
+      height: 54px; border-radius: 6px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: #dbeafe;
+    }
+    code, pre {
+      background: #060910; border: 1px solid var(--border); border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.83rem;
+    }
+    pre { padding: 12px; overflow-x: auto; margin: 8px 0; }
+    .pill-bar { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+    .pill {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); cursor: pointer; font-size: 0.78rem;
+    }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span>StudioShorts Pro</span>
+    </div>
+    <div class="row">
+      <span id="connStatus" class="badge warn">Modo local (preview)</span>
+      <span class="badge">Estilo base: 3d_clasico</span>
+    </div>
+  </header>
+
+  <nav id="navTabs">
+    <button class="active" data-tab="estudio">Estudio</button>
+    <button data-tab="videos">Tus vídeos</button>
+    <button data-tab="estilos">Estilos</button>
+    <button data-tab="apps">Apps A–Z</button>
+    <button data-tab="ajustes">Ajustes</button>
+    <button data-tab="vps">Comandos VPS</button>
+  </nav>
+
+  <main>
+    <!-- ESTUDIO -->
+    <section id="tab-estudio" class="tab active">
+      <div class="card">
+        <div class="between">
+          <div>
+            <h2 style="margin:0 0 4px;">Crear tanda de vídeos</h2>
+            <p class="muted" style="margin:0;">Todos los estilos están disponibles tanto en 9:16 como en 16:9.</p>
+          </div>
+          <div class="row">
+            <select id="formatSelect" style="width:auto;">
+              <option value="9:16">Short 9:16 (1080×1920)</option>
+              <option value="16:9">YouTube 16:9 (1920×1080)</option>
+            </select>
+            <select id="styleSelect" style="width:auto;"></select>
+          </div>
+        </div>
+
+        <div id="claudeBox" class="claude-box"></div>
+
+        <div class="grid" style="margin-top:14px;">
+          <div>
+            <label for="mainLang">Idioma principal (cómo saldrá el vídeo)</label>
+            <select id="mainLang"></select>
+          </div>
+          <div>
+            <label for="mainVoice">Voz principal (Cartesia)</label>
+            <select id="mainVoice"></select>
+          </div>
+          <div>
+            <label for="subsToggle">Subtítulos en el vídeo principal</label>
+            <select id="subsToggle">
+              <option value="si">Subtítulos: Sí</option>
+              <option value="no">Subtítulos: No</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="ideaInput">Guion / tema de la idea</label>
+          <textarea id="ideaInput" placeholder="Escribe la idea o el tema para el vídeo..."></textarea>
+        </div>
+
+        <div class="between" style="margin-top:12px;">
+          <div class="row">
+            <button id="addIdeaBtn" class="btn">+ Otra idea</button>
+            <button id="addExtraLangBtn" class="btn">+ Idioma extra para YouTube</button>
+          </div>
+          <button id="generateBtn" class="btn primary">Generar guion y voz</button>
+        </div>
+
+        <div id="extraLangsList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Cola de ideas (<span id="queueCount">0</span>)</h3>
+        <div id="queueList" class="muted">Todavía no has agregado ideas extra a la cola.</div>
+      </div>
+    </section>
+
+    <!-- TUS VÍDEOS -->
+    <section id="tab-videos" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Tus vídeos</h2>
+        <p class="muted">Aquí podrás descargar pistas extra sincronizadas (Voz + SRT, Solo voz o Solo SRT) para subir manualmente a YouTube Studio.</p>
+        <div id="videosList"></div>
+      </div>
+    </section>
+
+    <!-- ESTILOS -->
+    <section id="tab-estilos" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Crear estilo desde imagen o vídeo corto</h2>
+        <div class="grid">
+          <div>
+            <label for="refName">Nombre del nuevo estilo</label>
+            <input id="refName" placeholder="Ej: docu_oscuro" />
+          </div>
+          <div>
+            <label for="refFile">Referencia (imagen o vídeo corto)</label>
+            <input id="refFile" type="file" accept="image/*,video/*" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button id="analyzeRefBtn" class="btn primary">Revisar compatibilidad con apps instaladas</button>
+        </div>
+        <div id="refResult" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Catálogo de estilos (disponibles en 9:16 y 16:9)</h2>
+        <div id="stylesGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- APPS A-Z -->
+    <section id="tab-apps" class="tab">
+      <div class="card">
+        <div class="between">
+          <div>
+            <h2 style="margin-top:0;margin-bottom:4px;">Integraciones A–Z (Gratis y de paga)</h2>
+            <p class="muted" style="margin:0;">Busca cualquier app que sugiera Claude y conéctala con API Key en 3 pasos.</p>
+          </div>
+          <input id="appSearch" placeholder="Buscar app..." style="max-width:260px;" />
+        </div>
+        <div id="alphaBar" class="pill-bar"></div>
+        <div id="appsGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="tab-ajustes" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Accesos rápidos a tus cuentas</h2>
+        <div class="row">
+          <a class="btn" href="https://cloud.vast.ai/billing/" target="_blank" rel="noopener">Vast.ai · Recargar saldo</a>
+          <a class="btn" href="https://play.cartesia.ai/" target="_blank" rel="noopener">Cartesia · Panel / Plan</a>
+          <a class="btn" href="https://claude.ai/settings/billing" target="_blank" rel="noopener">Claude · Membresía</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Cuentas conectadas (claves.env)</h2>
+        <p class="muted">Solo se muestran máscaras. En el VPS se leen desde <code>claves.env</code> con permisos <code>600</code>.</p>
+        <div id="connectedAccounts"></div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <div>
+            <h3 style="margin:0;">Perfil de ruta del VPS y caché local</h3>
+            <p class="muted" style="margin:4px 0 0;">Unifica todos los comandos copiables según tu instalación actual.</p>
+          </div>
+          <div class="row">
+            <select id="vpsProfile" style="width:auto;">
+              <option value="fabrica-youtube">/opt/fabrica-youtube (fabrica)</option>
+              <option value="studioshorts">/opt/studioshorts (studioshorts)</option>
+            </select>
+            <button id="resetCacheBtn" class="btn danger">Reiniciar caché local</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMANDOS VPS -->
+    <section id="tab-vps" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Comandos VPS</h2>
+        <div id="vpsCommands"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SCHEMA_VERSION = '2026-12-v4';
+    const STORAGE_KEY = 'studioshorts_pro_state';
+
+    const LANGUAGES = [
+      { id: 'es-DO', label: 'Español — República Dominicana', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-MX', label: 'Español — México', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-ES', label: 'Español — España', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-AR', label: 'Español — Argentina', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-CO', label: 'Español — Colombia', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-PA', label: 'Español — Panamá', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-PR', label: 'Español — Puerto Rico', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'es-BO', label: 'Español — Bolivia', voices: ['Matías', 'Santiago', 'Mateo', 'Alonso'] },
+      { id: 'en-US', label: 'Inglés — Estados Unidos', voices: [] },
+      { id: 'en-GB', label: 'Inglés — Reino Unido', voices: [] },
+      { id: 'en-AU', label: 'Inglés — Australia', voices: [] },
+      { id: 'en-CA', label: 'Inglés — Canadá', voices: [] },
+      { id: 'en-IE', label: 'Inglés — Irlanda', voices: [] },
+      { id: 'en-IN', label: 'Inglés — India', voices: [] },
+      { id: 'en-SG', label: 'Inglés — Singapur', voices: [] },
+      { id: 'en-ZA', label: 'Inglés — Sudáfrica', voices: [] },
+      { id: 'pt-BR', label: 'Portugués — Brasil', voices: [] },
+      { id: 'pt-PT', label: 'Portugués — Portugal', voices: [] },
+      { id: 'fr-FR', label: 'Francés — Francia', voices: [] },
+      { id: 'fr-CA', label: 'Francés — Canadá', voices: [] },
+      { id: 'fr-MA', label: 'Francés — Marruecos', voices: [] },
+      { id: 'de-DE', label: 'Alemán — Alemania', voices: [] },
+      { id: 'it-IT', label: 'Italiano — Italia', voices: [] },
+      { id: 'nl-NL', label: 'Neerlandés — Países Bajos', voices: [] },
+      { id: 'pl-PL', label: 'Polaco — Polonia', voices: [] },
+      { id: 'sv-SE', label: 'Sueco — Suecia', voices: [] },
+      { id: 'da-DK', label: 'Danés — Dinamarca', voices: [] },
+      { id: 'nb-NO', label: 'Noruego — Noruega', voices: [] },
+      { id: 'fi-FI', label: 'Finés — Finlandia', voices: [] },
+      { id: 'cs-CZ', label: 'Checo — Chequia', voices: [] },
+      { id: 'sk-SK', label: 'Eslovaco — Eslovaquia', voices: [] },
+      { id: 'hu-HU', label: 'Húngaro — Hungría', voices: [] },
+      { id: 'ro-RO', label: 'Rumano — Rumanía', voices: [] },
+      { id: 'hr-HR', label: 'Croata — Croacia', voices: [] },
+      { id: 'bg-BG', label: 'Búlgaro — Bulgaria', voices: [] },
+      { id: 'ru-RU', label: 'Ruso — Rusia', voices: [] },
+      { id: 'uk-UA', label: 'Ucraniano — Ucrania', voices: [] },
+      { id: 'el-GR', label: 'Griego — Grecia', voices: [] },
+      { id: 'tr-TR', label: 'Turco — Turquía', voices: [] },
+      { id: 'ar-SA', label: 'Árabe — Arabia Saudí', voices: [] },
+      { id: 'he-IL', label: 'Hebreo — Israel', voices: [] },
+      { id: 'ka-GE', label: 'Georgiano — Georgia', voices: [] },
+      { id: 'hi-IN', label: 'Hindi — India', voices: [] },
+      { id: 'gu-IN', label: 'Guyaratí — India', voices: [] },
+      { id: 'pa-IN', label: 'Panyabí — India', voices: [] },
+      { id: 'or-IN', label: 'Oriya — India', voices: [] },
+      { id: 'ml-IN', label: 'Malayalam — India', voices: [] },
+      { id: 'ur-PK', label: 'Urdu — India / Pakistán', voices: [] },
+      { id: 'mr-IN', label: 'Maratí — India', voices: [] },
+      { id: 'ta-IN', label: 'Tamil — India', voices: [] },
+      { id: 'bn-BD', label: 'Bengalí — India / Bangladés', voices: [] },
+      { id: 'te-IN', label: 'Telugu — India', voices: [] },
+      { id: 'kn-IN', label: 'Canarés — India', voices: [] },
+      { id: 'id-ID', label: 'Indonesio — Indonesia', voices: [] },
+      { id: 'ms-MY', label: 'Malayo — Malasia', voices: [] },
+      { id: 'tl-PH', label: 'Tagalo — Filipinas', voices: [] },
+      { id: 'vi-VN', label: 'Vietnamita — Vietnam', voices: [] }
+    ];
+
+    const BASE_INSTALLED = ['fabrica_3d', 'ffmpeg', 'HyperFrames'];
+
+    const APPS_CATALOG = [
+      { id: 'audacity', name: 'Audacity', tier: 'Gratis', env: 'AUDACITY_PATH', url: 'https://www.audacityteam.org/', desc: 'Limpieza de audio local.' },
+      { id: 'cartesia', name: 'Cartesia', tier: 'De paga', env: 'CARTESIA_API_KEY', url: 'https://play.cartesia.ai/', desc: 'Síntesis de voz y listado de voces por idioma.' },
+      { id: 'elevenlabs', name: 'ElevenLabs', tier: 'De paga', env: 'ELEVENLABS_API_KEY', url: 'https://elevenlabs.io/', desc: 'Voces neuronales alternativas.' },
+      { id: 'flux', name: 'Flux API', tier: 'De paga', env: 'FLUX_API_KEY', url: 'https://bfl.ai/', desc: 'Generación de imágenes de alta fidelidad.' },
+      { id: 'kling', name: 'Kling AI', tier: 'De paga', env: 'KLING_API_KEY', url: 'https://klingai.com/', desc: 'Clips de vídeo generativos.' },
+      { id: 'pexels', name: 'Pexels', tier: 'Gratis', env: 'PEXELS_API_KEY', url: 'https://www.pexels.com/api/', desc: 'Metraje y fotos libres.' },
+      { id: 'pixabay', name: 'Pixabay', tier: 'Gratis', env: 'PIXABAY_API_KEY', url: 'https://pixabay.com/api/docs/', desc: 'Stock gratuito de vídeo y audio.' },
+      { id: 'runway', name: 'Runway', tier: 'De paga', env: 'RUNWAY_API_KEY', url: 'https://runwayml.com/', desc: 'Edición y vídeo generativo.' },
+      { id: 'vast', name: 'Vast.ai', tier: 'De paga', env: 'VAST_API_KEY', url: 'https://cloud.vast.ai/account/', desc: 'GPU en la nube bajo demanda.' },
+      { id: 'whisper', name: 'Whisper', tier: 'Gratis', env: 'WHISPER_MODEL', url: 'https://github.com/openai/whisper', desc: 'Alineación y subtítulos .srt precisos.' }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    const DEFAULT_STYLES = [
+      { id: '3d_clasico', name: '3d_clasico', required: ['fabrica_3d', 'ffmpeg', 'cartesia'], freeOpt: [], paidOpt: [], colors: ['#1d4ed8', '#0f172a', '#2563eb'] },
+      { id: 'documental_1080p', name: 'documental_1080p', required: ['fabrica_3d', 'ffmpeg', 'cartesia'], freeOpt: ['whisper'], paidOpt: ['vast'], colors: ['#334155', '#1e293b', '#475569'] },
+      { id: 'minimal_tipografia', name: 'minimal_tipografia', required: ['HyperFrames', 'ffmpeg', 'cartesia'], freeOpt: [], paidOpt: [], colors: ['#0284c7', '#0f172a', '#38bdf8'] }
+    ];
+
+    function defaultState() {
+      return {
+        version: SCHEMA_VERSION,
+        vpsProfile: 'fabrica-youtube',
+        format: '9:16',
+        styleId: '3d_clasico',
+        mainLang: 'es-DO',
+        mainVoice: 'Matías',
+        subs: 'si',
+        connectedKeys: { cartesia: '...vLrT', vast: '...3cce' },
+        queue: [],
+        extraLangs: [],
+        customStyles: [],
+        videos: [
+          { id: 'vid-1', title: 'Ejemplo: Cómo ahorrar en VPS', style: '3d_clasico', format: '9:16', lang: 'es-DO', status: 'Listo (demo)' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.version !== SCHEMA_VERSION) return defaultState();
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeLetter = 'TODAS';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function allStyles() {
+      return [...DEFAULT_STYLES, ...state.customStyles];
+    }
+
+    function isInstalled(appId) {
+      if (BASE_INSTALLED.includes(appId)) return true;
+      return Boolean(state.connectedKeys && state.connectedKeys[appId]);
+    }
+
+    function appLabel(id) {
+      const found = APPS_CATALOG.find(a => a.id === id);
+      return found ? found.name : id;
+    }
+
+    function renderSelects() {
+      const formatEl = document.getElementById('formatSelect');
+      const styleEl = document.getElementById('styleSelect');
+      const langEl = document.getElementById('mainLang');
+      const voiceEl = document.getElementById('mainVoice');
+      const subsEl = document.getElementById('subsToggle');
+      const vpsEl = document.getElementById('vpsProfile');
+
+      formatEl.value = state.format;
+      subsEl.value = state.subs;
+      vpsEl.value = state.vpsProfile;
+
+      styleEl.innerHTML = allStyles().map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+      if (!allStyles().some(s => s.id === state.styleId)) state.styleId = '3d_clasico';
+      styleEl.value = state.styleId;
+
+      langEl.innerHTML = LANGUAGES.map(l => `<option value="${esc(l.id)}">${esc(l.label)}</option>`).join('');
+      langEl.value = state.mainLang;
+
+      const langObj = LANGUAGES.find(l => l.id === state.mainLang) || LANGUAGES[0];
+      if (langObj.voices.length) {
+        voiceEl.innerHTML = langObj.voices.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        voiceEl.value = langObj.voices.includes(state.mainVoice) ? state.mainVoice : langObj.voices[0];
+      } else {
+        voiceEl.innerHTML = `<option value="sync">Sincronizar voces desde Cartesia</option>`;
+      }
+      renderClaudeBox();
+    }
+
+    function renderClaudeBox() {
+      const st = allStyles().find(s => s.id === state.styleId) || DEFAULT_STYLES[0];
+      const dims = state.format === '9:16' ? '1080×1920' : '1920×1080';
+      const usedInstalled = [...new Set([...st.required.filter(isInstalled), ...st.freeOpt.filter(isInstalled), ...st.paidOpt.filter(isInstalled)])];
+      const missingReq = st.required.filter(id => !isInstalled(id));
+      const missingFree = st.freeOpt.filter(id => !isInstalled(id));
+      const missingPaid = st.paidOpt.filter(id => !isInstalled(id));
+      const hasMissing = missingReq.length || missingFree.length || missingPaid.length;
+
+      let statusHtml = '';
+      if (!hasMissing) {
+        statusHtml = `<span class="badge ok">✓ Todo listo: las aplicaciones instaladas son suficientes para este estilo (no se necesitan sugerencias)</span>`;
+      } else {
+        const parts = [];
+        if (missingReq.length) parts.push(`Faltan requeridas: <b>${missingReq.map(appLabel).map(esc).join(', ')}</b>`);
+        if (missingFree.length) parts.push(`Gratis sugeridas: <b>${missingFree.map(appLabel).map(esc).join(', ')}</b>`);
+        if (missingPaid.length) parts.push(`De paga sugeridas: <b>${missingPaid.map(appLabel).map(esc).join(', ')}</b>`);
+        statusHtml = `<span class="muted">${parts.join(' · ')}</span>`;
+      }
+
+      document.getElementById('claudeBox').innerHTML = `
+        <div style="color:#93c5fd;font-weight:700;margin-bottom:6px;">
+          Claude usará para ${esc(st.name)} · ${esc(state.format)} (${dims})
+        </div>
+        <div class="row" style="gap:10px;">
+          <span class="muted">Aplicaciones instaladas que utilizará: <strong style="color:#e5e7eb;">${usedInstalled.map(appLabel).map(esc).join(', ') || 'Ninguna aún'}</strong></span>
+          ${statusHtml}
+        </div>
+      `;
+    }
+
+    function renderExtraLangs() {
+      const wrap = document.getElementById('extraLangsList');
+      if (!state.extraLangs.length) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = state.extraLangs.map((x, idx) => `
+        <div class="queue-item between">
+          <div class="row">
+            <select data-extra-lang="${idx}" style="width:auto;">
+              ${LANGUAGES.map(l => `<option value="${esc(l.id)}" ${l.id === x.lang ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}
+            </select>
+            <select data-extra-mode="${idx}" style="width:auto;">
+              <option value="voz+srt" ${x.mode === 'voz+srt' ? 'selected' : ''}>Voz + subtítulos (.wav + .srt)</option>
+              <option value="voz" ${x.mode === 'voz' ? 'selected' : ''}>Solo voz (.wav)</option>
+              <option value="srt" ${x.mode === 'srt' ? 'selected' : ''}>Solo subtítulos (.srt)</option>
+            </select>
+          </div>
+          <button class="btn danger" data-remove-extra="${idx}">Quitar</button>
+        </div>
+      `).join('');
+    }
+
+    function renderQueue() {
+      document.getElementById('queueCount').textContent = state.queue.length;
+      const el = document.getElementById('queueList');
+      if (!state.queue.length) {
+        el.innerHTML = 'Todavía no has agregado ideas extra a la cola.';
+        return;
+      }
+      el.innerHTML = state.queue.map((q, i) => `
+        <div class="queue-item between">
+          <div>
+            <strong>${esc(q.text)}</strong>
+            <div class="muted">${esc(q.format)} · ${esc(q.styleId)} · ${esc(q.mainLang)} · Subtítulos: ${esc(q.subs)}</div>
+          </div>
+          <button class="btn danger" data-remove-q="${i}">Eliminar</button>
+        </div>
+      `).join('');
+    }
+
+    function renderVideos() {
+      const el = document.getElementById('videosList');
+      el.innerHTML = `<table><thead><tr><th>Vídeo</th><th>Estilo</th><th>Formato</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>` +
+        state.videos.map(v => `
+          <tr>
+            <td><strong>${esc(v.title)}</strong></td>
+            <td>${esc(v.style)}</td>
+            <td>${esc(v.format)}</td>
+            <td><span class="badge ok">${esc(v.status)}</span></td>
+            <td><button class="btn" onclick="alert('En modo VPS aquí se descarga Voz + SRT sincronizados con la duración real del MP4.')">Descargar extra</button></td>
+          </tr>
+        `).join('') + `</tbody></table>`;
+    }
+
+    function renderStyles() {
+      const el = document.getElementById('stylesGrid');
+      el.innerHTML = allStyles().map(s => `
+        <div class="card" style="margin:0;">
+          <div class="style-gallery">
+            ${s.colors.map((c, idx) => `<div class="style-frame" style="background:${c};">Vista ${idx+1}</div>`).join('')}
+          </div>
+          <div class="between">
+            <strong>${esc(s.name)}</strong>
+            <button class="btn ${state.styleId === s.id ? 'primary' : ''}" data-pick-style="${esc(s.id)}">
+              ${state.styleId === s.id ? 'Seleccionado' : 'Usar estilo'}
+            </button>
+          </div>
+          <div class="muted" style="margin-top:6px;">Requiere: ${s.required.map(appLabel).map(esc).join(', ')}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderApps() {
+      const letters = ['TODAS', ...new Set(APPS_CATALOG.map(a => a.name[0].toUpperCase()))];
+      document.getElementById('alphaBar').innerHTML = letters.map(l =>
+        `<button class="pill ${activeLetter === l ? 'active' : ''}" data-letter="${l}">${l}</button>`
+      ).join('');
+
+      const q = (document.getElementById('appSearch').value || '').toLowerCase().trim();
+      const filtered = APPS_CATALOG.filter(a => {
+        const matchLetter = activeLetter === 'TODAS' || a.name[0].toUpperCase() === activeLetter;
+        const matchQ = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
+        return matchLetter && matchQ;
+      });
+
+      document.getElementById('appsGrid').innerHTML = filtered.map(a => {
+        const conn = Boolean(state.connectedKeys[a.id]);
+        return `
+          <div class="card" style="margin:0;">
+            <div class="between">
+              <strong>${esc(a.name)}</strong>
+              <span class="badge ${conn ? 'ok' : ''}">${conn ? 'Conectada' : esc(a.tier)}</span>
+            </div>
+            <p class="muted" style="margin:8px 0;">${esc(a.desc)}</p>
+            <div class="row">
+              <a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">1. Sacar API Key</a>
+              <button class="btn ${conn ? 'danger' : 'primary'}" data-toggle-app="${esc(a.id)}">${conn ? 'Desconectar' : '2. Conectar'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderConnected() {
+      const entries = Object.entries(state.connectedKeys || {});
+      const el = document.getElementById('connectedAccounts');
+      if (!entries.length) {
+        el.innerHTML = '<p class="muted">No hay claves guardadas en claves.env.</p>';
+        return;
+      }
+      el.innerHTML = entries.map(([k, mask]) => `
+        <div class="queue-item between">
+          <div><strong>${esc(appLabel(k))}</strong> <span class="muted">(${esc(mask)})</span></div>
+          <span class="badge ok">Conectada</span>
+        </div>
+      `).join('');
+    }
+
+    function renderVpsCommands() {
+      const isFab = state.vpsProfile === 'fabrica-youtube';
+      const base = isFab ? '/opt/fabrica-youtube' : '/opt/studioshorts';
+      const cli = isFab ? 'fabrica' : 'studioshorts';
+      const cmds = [
+        { t: 'Ver estado del servicio', c: `${cli} estado` },
+        { t: 'Reiniciar panel', c: `${cli} reiniciar` },
+        { t: 'Ver registro (logs)', c: `${cli} registro` },
+        { t: 'Listar claves presentes (sin exponer valores)', c: `grep -E '^[A-Z0-9_]+=' ${base}/datos/claves.env | cut -d= -f1` },
+        { t: 'Verificar puerto y proxy en Nginx', c: `grep -rnE "listen |proxy_pass" /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ 2>/dev/null` }
+      ];
+      document.getElementById('vpsCommands').innerHTML = cmds.map(x => `
+        <div style="margin-bottom:12px;">
+          <div class="muted">${esc(x.t)}</div>
+          <pre>${esc(x.c)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderSelects();
+      renderExtraLangs();
+      renderQueue();
+      renderVideos();
+      renderStyles();
+      renderApps();
+      renderConnected();
+      renderVpsCommands();
+    }
+
+    document.getElementById('navTabs').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+
+    document.getElementById('formatSelect').addEventListener('change', e => { state.format = e.target.value; saveState(); renderClaudeBox(); });
+    document.getElementById('styleSelect').addEventListener('change', e => { state.styleId = e.target.value; saveState(); renderClaudeBox(); renderStyles(); });
+    document.getElementById('mainLang').addEventListener('change', e => { state.mainLang = e.target.value; saveState(); renderSelects(); });
+    document.getElementById('mainVoice').addEventListener('change', e => { state.mainVoice = e.target.value; saveState(); });
+    document.getElementById('subsToggle').addEventListener('change', e => { state.subs = e.target.value; saveState(); });
+    document.getElementById('vpsProfile').addEventListener('change', e => { state.vpsProfile = e.target.value; saveState(); renderVpsCommands(); });
+
+    document.getElementById('addIdeaBtn').addEventListener('click', () => {
+      const txt = document.getElementById('ideaInput').value.trim();
+      if (!txt) return alert('Escribe una idea antes de añadirla.');
+      state.queue.push({ text: txt, format: state.format, styleId: state.styleId, mainLang: state.mainLang, subs: state.subs });
+      document.getElementById('ideaInput').value = '';
+      saveState(); renderQueue();
+    });
+
+    document.getElementById('addExtraLangBtn').addEventListener('click', () => {
+      state.extraLangs.push({ lang: 'en-US', mode: 'voz+srt' });
+      saveState(); renderExtraLangs();
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      const txt = document.getElementById('ideaInput').value.trim() || 'Idea de prueba';
+      state.videos.unshift({ id: 'vid-' + Date.now(), title: txt.slice(0, 48), style: state.styleId, format: state.format, lang: state.mainLang, status: 'En cola (demo)' });
+      document.getElementById('ideaInput').value = '';
+      saveState(); renderVideos();
+      alert('Agregado a Tus vídeos (en modo local no se ejecuta render en VPS).');
+    });
+
+    document.getElementById('analyzeRefBtn').addEventListener('click', () => {
+      const name = document.getElementById('refName').value.trim() || 'nuevo_estilo';
+      const missing = !isInstalled('whisper') ? ['whisper'] : [];
+      document.getElementById('refResult').innerHTML = `
+        <div class="claude-box">
+          <strong>Revisión para ${esc(name)}:</strong>
+          ${missing.length
+            ? `Se puede crear con las apps instaladas. Opcional recomendado (gratis): <b>Whisper</b>.`
+            : `<span class="badge ok">✓ Todo listo con tus apps instaladas</span>`}
+        </div>
+      `;
+      state.customStyles.push({ id: name, name, required: ['fabrica_3d', 'ffmpeg', 'cartesia'], freeOpt: ['whisper'], paidOpt: [], colors: ['#1e40af', '#0f172a', '#60a5fa'] });
+      saveState(); renderStyles(); renderSelects();
+    });
+
+    document.getElementById('appSearch').addEventListener('input', renderApps);
+    document.getElementById('resetCacheBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      renderAll();
+    });
+
+    document.addEventListener('click', e => {
+      const rmQ = e.target.closest('[data-remove-q]');
+      if (rmQ) { state.queue.splice(Number(rmQ.dataset.removeQ), 1); saveState(); renderQueue(); }
+      const rmE = e.target.closest('[data-remove-extra]');
+      if (rmE) { state.extraLangs.splice(Number(rmE.dataset.removeExtra), 1); saveState(); renderExtraLangs(); }
+      const pick = e.target.closest('[data-pick-style]');
+      if (pick) { state.styleId = pick.dataset.pickStyle; saveState(); renderSelects(); renderStyles(); }
+      const letter = e.target.closest('[data-letter]');
+      if (letter) { activeLetter = letter.dataset.letter; renderApps(); }
+      const tog = e.target.closest('[data-toggle-app]');
+      if (tog) {
+        const id = tog.dataset.toggleApp;
+        if (state.connectedKeys[id]) {
+          delete state.connectedKeys[id];
+        } else {
+          const val = prompt('Pega la API Key (se guardará enmascarada):');
+          if (!val) return;
+          state.connectedKeys[id] = '...' + val.slice(-4);
+        }
+        saveState(); renderAll();
+      }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.dataset.extraLang !== undefined) {
+        state.extraLangs[Number(e.target.dataset.extraLang)].lang = e.target.value;
+        saveState();
+      }
+      if (e.target.dataset.extraMode !== undefined) {
+        state.extraLangs[Number(e.target.dataset.extraMode)].mode = e.target.value;
+        saveState();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
